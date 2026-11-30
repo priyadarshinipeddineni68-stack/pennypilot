@@ -45,10 +45,10 @@ This writes a static site to `dist/`. `vite.config.js` uses `base: './'`, so `di
 ## Regenerate the numbers in the docs
 
 ```powershell
-node scripts/metrics.mjs
+npm run report
 ```
 
-Prints every metric quoted in `PROJECT_REPORT.md` and `DEMO_SCRIPT.md` as JSON. The data is seeded, so the output is identical on every run.
+Runs `scripts/metrics.mjs`, which prints every metric quoted in `PROJECT_REPORT.md` and `DEMO_SCRIPT.md` as JSON. The data is seeded, so the output is identical on every run.
 
 ## Project layout
 

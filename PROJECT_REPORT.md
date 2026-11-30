@@ -41,7 +41,7 @@ seeded PRNG (Mulberry32)
 
 - **Dashboard**: KPI cards (Total income, Total spend, Savings rate, Forecast next month), Income vs spend 12-month chart with overspend months ringed in red, Spend by category donut, 50/30/20 budget bars, Money coach note, Insights list with traceable codes.
 - **Transactions**: search, category and month filters, "Anomalies only" toggle, pagination (15 per page), predicted category, confidence bar, "Unusual" and "Low confidence" badges, and an "Add transaction" form that predicts the category live as you type.
-- **Goals and Insights**: editable savings goal with progress ring and "Months to reach it", detected subscriptions with "Total yearly cost", spend forecast chart (total or per category) with error whisker and back-test, and the Model metrics card (accuracy, per-category precision, recall, F1).
+- **Goals and Insights**: editable savings goal with progress ring and "Months to reach it", detected subscriptions with "Total yearly cost", spend forecast chart (total or per category) with error whisker and back-test, and the **Model metrics** card ("Test accuracy", "Correct", "Train / test split" 526 / 131, and a per-category table with "Accuracy (recall)", "Precision", "F1" and "Test rows").
 - Dark and light theme with CSS variables, sidebar navigation (bottom bar on phones), skeleton loading and empty states.
 
 ## 5. Benefits
@@ -53,21 +53,21 @@ seeded PRNG (Mulberry32)
 
 ## 6. Measured results
 
-Data: 657 transactions, Dec 2025 – Nov 2026. Train 526, test 131. Vocabulary 123 words.
+Data: 657 transactions, Dec 2025 – Nov 2026. Train / test split 526 / 131 (80% / 20%). Vocabulary 123 words.
 
 **Classifier: 93.9% test accuracy (123 / 131).**
 
-| Category | Precision | Recall | F1 | Test rows |
+| Category | Accuracy (recall) | Precision | F1 | Test rows |
 |---|---|---|---|---|
-| Dining | 100.0% | 96.8% | 0.98 | 31 |
+| Dining | 96.8% | 100.0% | 0.98 | 31 |
 | Entertainment | 100.0% | 100.0% | 1.00 | 4 |
-| Groceries | 84.8% | 100.0% | 0.92 | 28 |
+| Groceries | 100.0% | 84.8% | 0.92 | 28 |
 | Health | 100.0% | 100.0% | 1.00 | 1 |
 | Housing | 100.0% | 100.0% | 1.00 | 2 |
 | Income | 100.0% | 100.0% | 1.00 | 3 |
 | Shopping | 75.0% | 75.0% | 0.75 | 12 |
 | Subscriptions | 100.0% | 100.0% | 1.00 | 5 |
-| Transport | 100.0% | 94.3% | 0.97 | 35 |
+| Transport | 94.3% | 100.0% | 0.97 | 35 |
 | Travel | 0.0% | 0.0% | 0.00 | 2 |
 | Utilities | 100.0% | 100.0% | 1.00 | 8 |
 
@@ -93,6 +93,8 @@ The 8 errors: 5 `AMAZON PAY*…` wallet payments (all predicted Groceries), 2 `I
 **Tests:** 15 / 15 pass (`npm test`), including held-out accuracy above 85% and a perfect linear series (1000 + 250t) forecasting exactly 4000 with zero error.
 
 ## 7. Limitations
+
+The transaction descriptions are generated from merchant templates (for example `SWIGGY*ORDER <number> BLR`), so the 93.9% accuracy is measured on synthetic text. Real bank statements are messier: truncated merchant names, bank-specific codes, new merchants and many more person-to-person UPI payments. Accuracy on a real statement would be lower. Even on this synthetic data the weakest category is Travel, with 0.0% accuracy (recall) and an F1 of 0.00: both of its 2 test rows (`INDIGO 6E … PNR`) were labelled Shopping, because Travel has only 6 rows in the whole dataset and the model saw too few of them in training. The next weakest is Shopping at 75.0% accuracy (F1 0.75).
 
 - **Synthetic data.** The statement is generated from templates, so descriptions are cleaner than real bank text and the accuracy is likely higher than on real data.
 - **Single user.** One salary, one city, one spending pattern. Nothing is learnt across users.

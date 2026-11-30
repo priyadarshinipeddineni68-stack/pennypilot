@@ -79,22 +79,22 @@ export default function Goals({ data, trained, goalTarget, setGoalTarget }) {
         </div>
       </Card>
 
-      <Card className="mt" title="Model metrics" sub={`Multinomial Naive Bayes · trained on ${trained.trainSize} rows, tested on ${trained.testSize} unseen rows`} right={<Gauge size={18} color="var(--accent)" />}>
+      <Card className="mt" title="Model metrics" sub={`Multinomial Naive Bayes · ${trained.model.vocabSize}-word vocabulary · scored on rows the model never saw`} right={<Gauge size={18} color="var(--accent)" />}>
         <div className="grid kpis" style={{ marginBottom: 16 }}>
           <div className="stat"><small>Test accuracy</small><div className="num">{pct(m.accuracy)}</div></div>
           <div className="stat"><small>Correct</small><div className="num">{m.correct} / {m.total}</div></div>
-          <div className="stat"><small>Vocabulary</small><div className="num">{trained.model.vocabSize} words</div></div>
+          <div className="stat"><small>Train / test split</small><div className="num">{trained.trainSize} / {trained.testSize}</div><span style={{ fontSize: 11, color: 'var(--text-3)' }}>{Math.round((trained.trainSize / (trained.trainSize + trained.testSize)) * 100)}% / {Math.round((trained.testSize / (trained.trainSize + trained.testSize)) * 100)}% of {trained.trainSize + trained.testSize} rows</span></div>
           <div className="stat"><small>Anomalies (z ≥ 3.5)</small><div className="num">{anomalies.length}</div></div>
         </div>
         <div className="table-wrap" style={{ margin: 0 }}>
           <table className="metric-table">
-            <thead><tr><th>Category</th><th>Precision</th><th>Recall</th><th>F1</th><th>Test rows</th></tr></thead>
+            <thead><tr><th>Category</th><th>Accuracy (recall)</th><th>Precision</th><th>F1</th><th>Test rows</th></tr></thead>
             <tbody>
               {m.perCategory.map((c) => (
                 <tr key={c.category}>
                   <td><span className="cat-tag"><span className="dot" style={{ background: catColor(c.category) }} />{c.category}</span></td>
+                  <td className="num" style={{ fontWeight: 700, color: c.recall < 0.8 ? 'var(--bad)' : 'inherit' }}>{pct(c.recall)} <span style={{ color: 'var(--text-3)', fontWeight: 500 }}>({Math.round(c.recall * c.support)}/{c.support})</span></td>
                   <td className="num">{pct(c.precision)}</td>
-                  <td className="num">{pct(c.recall)}</td>
                   <td><div className="f1"><span className="f1-bar"><i style={{ width: `${c.f1 * 100}%` }} /></span><span className="num">{c.f1.toFixed(2)}</span></div></td>
                   <td className="num">{c.support}</td>
                 </tr>
